@@ -38,6 +38,8 @@ def weather_condition(description):
         return "clear-night"
     if "безоблач" in text or "ясно" in text:
         return "sunny"
+    if re.search(r"изменение количества облаков в последний час,?\s+(?:увеличивалось|уменьшалось)\b", text):
+        return "cloudy"
     if "облач" in text or "пасмур" in text:
         return "cloudy"
     return None

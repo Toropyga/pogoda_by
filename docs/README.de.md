@@ -5,7 +5,7 @@
 Eine benutzerdefinierte Integration für Home Assistant. Sie ruft die aktuelle Wetterbeobachtung von Belhydromet per RSS ab; die Liste der Länder und Stationen stammt aus einer JSON-API. Es ist kein API-Schlüssel erforderlich. Wettervorhersagen werden nicht bereitgestellt.
 
 ![License](https://img.shields.io/badge/license-MIT-brightgreen.svg)
-![Version](https://img.shields.io/badge/version-v0.3.0-blue.svg)
+![Version](https://img.shields.io/badge/version-v0.3.1-blue.svg)
 
 > **Die Integration ist ausschließlich für Wetterstationen in Belarus vorgesehen.** Stationen in anderen Ländern können ebenfalls funktionieren. Ihre Unterstützung ist jedoch nicht garantiert. Pogoda.by stellt die Liste der Länder und Wetterstationen sowie die Beobachtungsdaten bereit. Der Autor der Integration übernimmt keine Verantwortung für die von Pogoda.by bereitgestellten Daten.
 
@@ -83,7 +83,7 @@ Das Quellbild ist unter `assets/pogoda-by-source.png` gespeichert. Um die benöt
 
 ## Dashboard-Karte
 
-**Pogoda.by Card 0.3.0** wird zusammen mit der Integration installiert und aktualisiert. Kopieren Sie bei manueller Installation das gesamte Verzeichnis `custom_components/pogoda_by`, einschließlich `frontend`, `brand` und `translations`. Ein zweites Karten-Repository oder eine separate Kopie nach `/config/www` ist nicht erforderlich.
+**Pogoda.by Card 0.3.1** wird zusammen mit der Integration installiert und aktualisiert. Kopieren Sie bei manueller Installation das gesamte Verzeichnis `custom_components/pogoda_by`, einschließlich `frontend`, `brand` und `translations`. Ein zweites Karten-Repository oder eine separate Kopie nach `/config/www` ist nicht erforderlich.
 
 Starten Sie nach Installation oder Aktualisierung Home Assistant neu und aktualisieren Sie die Browserseite. Wählen Sie im Dashboard-Editor **Karte hinzufügen → Pogoda.by Card** und anschließend eine konfigurierte Station. Die Karte platzieren Sie selbst auf dem gewünschten Dashboard; die JavaScript-Ressource wird bei der üblichen Ressourcenverwaltung über die Oberfläche automatisch registriert.
 
@@ -127,7 +127,7 @@ compact: true
 
 ### YAML-Ressourcen
 
-Bei **YAML-verwalteten Ressourcen** (`lovelace.resource_mode: yaml`) ergänzen Sie `/pogoda_by/pogoda-by-card.js?v=0.3.0` mit `type: module` in der vorhandenen Ressourcenliste. Laden Sie danach die Ressourcen und die Browserseite neu. Ein YAML-Dashboard kann Ressourcen aus der Oberfläche verwenden; entscheidend für die automatische Registrierung ist der Ressourcenmodus.
+Bei **YAML-verwalteten Ressourcen** (`lovelace.resource_mode: yaml`) ergänzen Sie `/pogoda_by/pogoda-by-card.js?v=0.3.1` mit `type: module` in der vorhandenen Ressourcenliste. Laden Sie danach die Ressourcen und die Browserseite neu. Ein YAML-Dashboard kann Ressourcen aus der Oberfläche verwenden; entscheidend für die automatische Registrierung ist der Ressourcenmodus.
 
 Ergänzen Sie Folgendes in `configuration.yaml`. Führen Sie es mit den vorhandenen Abschnitten `lovelace` und `resources` zusammen und behalten Sie andere Ressourcen bei:
 
@@ -135,13 +135,13 @@ Ergänzen Sie Folgendes in `configuration.yaml`. Führen Sie es mit den vorhande
 lovelace:
   resource_mode: yaml
   resources:
-    - url: /pogoda_by/pogoda-by-card.js?v=0.3.0
+    - url: /pogoda_by/pogoda-by-card.js?v=0.3.1
       type: module
 ```
 
 Starten Sie Home Assistant nach einer Aktualisierung der Integration neu. Nach Änderungen an YAML-Ressourcen führen Sie die Aktion `lovelace.reload_resources` aus oder starten Home Assistant neu. Aktualisieren Sie den Browser mit **Strg+F5** und öffnen Sie **Karte hinzufügen** erneut.
 
-Öffnen Sie zur Prüfung `/pogoda_by/pogoda-by-card.js?v=0.3.0` unter der Adresse Ihres Home Assistant. JavaScript sollte angezeigt werden. Prüfen Sie bei **404**, ob `/config/custom_components/pogoda_by/frontend/pogoda-by-card.js` vorhanden ist und die Integration erfolgreich gestartet wurde.
+Öffnen Sie zur Prüfung `/pogoda_by/pogoda-by-card.js?v=0.3.1` unter der Adresse Ihres Home Assistant. JavaScript sollte angezeigt werden. Prüfen Sie bei **404**, ob `/config/custom_components/pogoda_by/frontend/pogoda-by-card.js` vorhanden ist und die Integration erfolgreich gestartet wurde.
 
 Aktualisierungen erhalten konfigurierte Stationen und aktualisieren die Ressourcen-URL. Ein vorhandener manueller Eintrag `/local/pogoda-by-card.js` wird im Storage-Modus automatisch migriert; doppelte Einträge an den bekannten lokalen Kartenpfaden werden zusammengeführt. Umbenannte entity_id-Werte der Sensoren werden unterstützt.
 
@@ -226,7 +226,7 @@ logger:
 
 ## Prüfstatus dieser Version
 
-Für Version 0.3.0 bestehen lokal **85 Python-Tests und 28 Tests der Kartenlogik** sowie Prüfungen von Syntax, Übersetzungsschlüsseln und Leerzeichen. Die Kartentests verwenden einen minimalen DOM-Ersatz, die Koordinator-, Sensor-, Options- und Registrierungstests Nachbildungen der Home-Assistant-APIs; damit ist die Funktion im tatsächlichen Frontend noch nicht nachgewiesen.
+Für Version 0.3.1 bestehen lokal **86 Python-Tests und 28 Tests der Kartenlogik** sowie Prüfungen von Syntax, Übersetzungsschlüsseln und Leerzeichen. Die Kartentests verwenden einen minimalen DOM-Ersatz, die Koordinator-, Sensor-, Options- und Registrierungstests Nachbildungen der Home-Assistant-APIs; damit ist die Funktion im tatsächlichen Frontend noch nicht nachgewiesen.
 
 Echte API/RSS-Antworten, Ressourcenregistrierung, Recorder-Verlaufsdiagramm und Darstellung auf Computer und Mobilgerät müssen noch geprüft werden. Einzelheiten auf Russisch: [Prüfstatus](../VALIDATION.md). Die angestrebte Mindestversion bleibt Home Assistant 2025.1; die tatsächliche Laufzeitkompatibilität ist noch nicht bestätigt.
 

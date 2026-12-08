@@ -256,6 +256,13 @@ class FreshnessTests(unittest.TestCase):
         self.clock.advance(timedelta(hours=7))
         self.assertFalse(weather.available)
 
+    def test_cloud_amount_trends_are_cloudy(self):
+        weather = integration.weather.PogodaByWeather(self.coordinator)
+        for trend in ("увеличивалось", "уменьшалось"):
+            with self.subTest(trend=trend):
+                self.fetch(self.clock.now, f"Погода: Изменение количества облаков в последний час, {trend}")
+                self.assertEqual(weather.condition, "cloudy")
+
     def test_weather_condition_handles_mixed_and_missing_reports(self):
         for text, expected in (("снег с дождем", "snowy-rainy"), ("гроза с дождем", "lightning-rainy"),
                                ("туман", "fog"), ("облачно без дождя", "cloudy"), ("не определено", None), (None, None)):

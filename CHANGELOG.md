@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Inclusion in the community Marketplace / HACS catalogue (separate from Home Assistant Core)
 - Enhanced debugging logging for troubleshooting
 
+## [0.3.1] - 2026-12-08
+
+### Fixed
+- Report increasing and decreasing cloud cover over the past hour as `cloudy`.
+
 ## [0.3.0] - 2026-12-08
 
 - Default station setup to Belarus. Opt in to browse the full catalogue with a notice about stations outside Belarus.
