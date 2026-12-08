@@ -11,12 +11,12 @@ from homeassistant.const import (
     EntityCategory, PERCENTAGE, UnitOfLength, UnitOfPressure, UnitOfSpeed, UnitOfTemperature,
 )
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import PogodaByConfigEntry
-from .const import CONF_COUNTRY, CONF_STATION, DOMAIN
+from .const import CONF_COUNTRY, CONF_STATION
+from .device import station_device_info
 from .coordinator import PogodaByCoordinator
 
 PARALLEL_UPDATES = 0
@@ -119,14 +119,7 @@ class PogodaBySensor(CoordinatorEntity[PogodaByCoordinator], SensorEntity):
         station = coordinator.station
         identity = f"{station[CONF_COUNTRY]}_{station[CONF_STATION]}"
         self._attr_unique_id = f"{identity}_{description.key}"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, identity)},
-            name=f"Pogoda.by {station['name']}",
-            manufacturer="Белгидромет",
-            model="Weather observation station",
-            entry_type=DeviceEntryType.SERVICE,
-            configuration_url=f"https://pogoda.by/observation/meteo-observation/{station[CONF_STATION]}",
-        )
+        self._attr_device_info = station_device_info(station)
 
     @property
     def available(self) -> bool:

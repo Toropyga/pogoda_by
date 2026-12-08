@@ -1,4 +1,4 @@
-# Pogoda.by Card — 0.2.3
+# Pogoda.by Card — 0.3.0
 
 [Полная инструкция на русском](CARD.ru.md)
 
@@ -12,7 +12,7 @@ Starting with **integration version 0.2.0**, the card is bundled in `custom_comp
 2. Add a station if this is your first installation. Existing station entries are retained on updates.
 3. Refresh your browser; add **Pogoda.by Card** from the dashboard card picker and select your station.
 
-The integration automatically serves and registers `/pogoda_by/pogoda-by-card.js?v=0.2.3` as a module when resources are managed in storage (the normal UI mode). No separate copy to `www` or second HACS repository is needed. Registration runs once for the whole integration, before station data is fetched. Updates change the resource URL's version without creating duplicates. Adding the card to a dashboard is still a user action.
+The integration automatically serves and registers `/pogoda_by/pogoda-by-card.js?v=0.3.0` as a module when resources are managed in storage (the normal UI mode). No separate copy to `www` or second HACS repository is needed. Registration runs once for the whole integration, before station data is fetched. Updates change the resource URL's version without creating duplicates. Adding the card to a dashboard is still a user action.
 
 Existing manual resource records at `/local/pogoda-by-card.js` (including query strings) are migrated to the bundled URL. Duplicate records at these two known local paths are consolidated; unrelated resources and the old file on disk are retained.
 
@@ -24,7 +24,7 @@ For `lovelace.resource_mode: yaml`, add the following to your existing configura
 lovelace:
   resource_mode: yaml
   resources:
-    - url: /pogoda_by/pogoda-by-card.js?v=0.2.3
+    - url: /pogoda_by/pogoda-by-card.js?v=0.3.0
       type: module
 ```
 
@@ -32,9 +32,11 @@ Before Home Assistant 2026.2, retain the existing `mode: yaml` instead of `resou
 
 If automatic registration fails, check the integration log and register the same URL manually as a JavaScript module in Settings → Dashboards → Resources.
 
+Select the station in the editor or set `entity` to its actual Pogoda.by weather entity (example below). The station diagnostic sensor is also accepted. Existing `station: BY_26851` configurations still work. If both keys are present, `entity` takes precedence. The same weather entity works in the standard `weather-forecast` card with `show_forecast: false` for current observations.
+
 ```yaml
 type: custom:pogoda-by-card
-station: BY_26850 # Example only; select your configured station in the editor.
+entity: weather.pogoda_by_minsk
 show_graph: true
 show_details: true
 show_observation: true

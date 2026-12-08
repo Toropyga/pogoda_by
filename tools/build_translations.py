@@ -166,6 +166,25 @@ for language, (timeout_label, timeout_error) in TIMEOUT_TRANSLATIONS.items():
         data[section]["step"][step]["data"]["request_timeout"] = timeout_label
         data[section]["error"]["invalid_request_timeout"] = timeout_error
 
+STATION_FILTER_TEXT = {
+    "ru": ("Отображать все метеостанции", "По умолчанию в списке только станции Беларуси. Чтобы изменить список, переключите флажок и подтвердите форму.", "Работа со станциями, находящимися за пределами Беларуси, не гарантирована.", "В каталоге нет станций Беларуси. Чтобы выбрать другую станцию, включите полный список."),
+    "be": ("Паказваць усе метэастанцыі", "Спачатку паказваюцца толькі станцыі Беларусі. Каб змяніць спіс, пераключыце сцяжок і пацвердзіце форму.", "Праца са станцыямі за межамі Беларусі не гарантуецца.", "У каталогу няма станцый Беларусі. Уключыце поўны спіс, каб выбраць іншую станцыю."),
+    "en": ("Show all weather stations", "Only stations in Belarus are listed by default. Change the checkbox and submit to update the list.", "Stations outside Belarus are not guaranteed to work.", "No stations in Belarus were found. Enable the full list to choose another station."),
+    "pl": ("Pokaż wszystkie stacje meteorologiczne", "Domyślnie lista obejmuje tylko stacje na Białorusi. Zmień ustawienie i zatwierdź formularz, aby odświeżyć listę.", "Działanie stacji poza Białorusią nie jest gwarantowane.", "W katalogu nie ma stacji na Białorusi. Włącz pełną listę, aby wybrać inną stację."),
+    "de": ("Alle Wetterstationen anzeigen", "Standardmäßig werden nur Stationen in Belarus angezeigt. Ändern Sie das Kontrollkästchen und bestätigen Sie das Formular, um die Liste zu aktualisieren.", "Der Betrieb mit Stationen außerhalb von Belarus ist nicht garantiert.", "Der Katalog enthält keine Stationen in Belarus. Aktivieren Sie die vollständige Liste, um eine andere Station zu wählen."),
+}
+
+for language, (label, instructions, warning, empty_message) in STATION_FILTER_TEXT.items():
+    config = TRANSLATIONS[language]["config"]
+    steps = config["step"]
+    station = steps.pop("station")
+    fields = {**station["data"], "show_all_stations": label,
+              "request_timeout": steps["user"]["data"]["request_timeout"]}
+    steps["user"] = {"title": station["title"], "description": instructions, "data": fields}
+    steps["all_stations"] = {**steps["user"], "description": warning + " " + instructions}
+    config["error"]["no_belarus_stations"] = empty_message
+    del config["error"]["invalid_country"]
+
 if __name__ == "__main__":
     (BASE / "translations").mkdir(exist_ok=True)
     for language, data in TRANSLATIONS.items():

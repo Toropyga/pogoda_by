@@ -208,3 +208,35 @@ test('compact view escapes titles, descriptions and metric tooltips',async()=>{
   const html=summary(card);assert.match(html,/&lt;b&gt;Title&lt;\/b&gt;/);assert.match(html,/&quot; onmouseover=&quot;/);
   assert.doesNotMatch(html,/<img|<script|<h2[^>]*><b>/);
 });
+
+test('entity selects a renamed weather entity or station sensor in either view', async () => {
+  const e = environment();
+  e.entries.push({entity_id:'weather.renamed', platform:'pogoda_by', unique_id:'BY_26850_weather'});
+  for (const entity of ['weather.renamed', 'sensor.custom_station']) {
+    for (const compact of [false, true]) {
+      const card = e.make({entity, compact, station:'BY_33008'});
+      await flush();
+      assert.equal(card._resolve().id, 'BY_26850');
+      assert.match(summary(card), /7,4/);
+    }
+  }
+  const missing = e.make({entity:'weather.missing'});
+  await flush();
+  assert.doesNotMatch(summary(missing), /7,4/);
+});
+
+test('editor saves weather entity when changing a legacy station selection', async () => {
+  const e = environment();
+  e.entries.push({entity_id:'weather.renamed', platform:'pogoda_by', unique_id:'BY_26850_weather'});
+  const editor = new (e.definitions.get('pogoda-by-card-editor'))();
+  editor.setConfig({station:'BY_33008', compact:true});
+  editor.hass = e.hass;
+  await flush();
+  editor.shadowRoot.querySelector('.form').listeners.change({target:{
+    dataset:{key:'station'}, type:'select-one', value:'BY_26850', reportValidity:()=>true
+  }});
+  const config = editor.lastEvent.detail.config;
+  assert.equal(config.entity, 'weather.renamed');
+  assert.equal(config.station, undefined);
+  assert.equal(config.compact, true);
+});

@@ -94,7 +94,7 @@ def load_modules():
         "homeassistant.helpers.update_coordinator", "homeassistant.helpers.device_registry",
         "homeassistant.helpers.entity_platform", "homeassistant.helpers.aiohttp_client",
         "homeassistant.helpers.selector", "homeassistant.util", "homeassistant.util.dt",
-        "homeassistant.components", "homeassistant.components.sensor", "homeassistant.const",
+        "homeassistant.components", "homeassistant.components.sensor", "homeassistant.components.weather", "homeassistant.const",
         "voluptuous", "_freshness_pogoda", "_freshness_pogoda.api",
     )
     modules = {name: ModuleType(name) for name in names}
@@ -121,6 +121,7 @@ def load_modules():
     device.DeviceEntryType = SimpleNamespace(SERVICE="service")
     modules["homeassistant.helpers.entity_platform"].AddEntitiesCallback = object
     modules["homeassistant.helpers.aiohttp_client"].async_get_clientsession = Mock()
+    modules["homeassistant.components.weather"].WeatherEntity = type("WeatherEntity", (), {})
     sensor_api = modules["homeassistant.components.sensor"]
     sensor_api.SensorEntity = type("SensorEntity", (), {})
     sensor_api.SensorEntityDescription = DescriptionDouble
@@ -140,13 +141,14 @@ def load_modules():
     api.CannotConnect = CannotConnect
     api.PogodaByClient = object
     vol = modules["voluptuous"]
+    vol.Optional = RequiredDouble
     vol.Required = RequiredDouble
     vol.Schema = lambda schema: schema
     vol.All = lambda *validators: validators
     vol.Range = lambda **kwargs: kwargs
     loaded = {}
     with patch.dict(sys.modules, modules):
-        for name in ("const", "parser", "coordinator", "sensor", "config_flow"):
+        for name in ("const", "parser", "coordinator", "sensor", "weather", "config_flow"):
             spec = importlib.util.spec_from_file_location(f"_freshness_pogoda.{name}", COMPONENT / f"{name}.py")
             module = importlib.util.module_from_spec(spec)
             sys.modules[spec.name] = module
@@ -237,6 +239,28 @@ class FreshnessTests(unittest.TestCase):
         self.coordinator.last_update_success = False
         self.coordinator.async_update_listeners()
         self.client.async_observation.side_effect = None
+
+    def test_weather_entity_uses_station_coordinator_and_freshness(self):
+        added = []
+        self.entry.runtime_data = self.coordinator
+        run(integration.weather.async_setup_entry(self.hass, self.entry, added.extend))
+        weather, = added
+        self.assertEqual(weather._attr_unique_id, "BY_26851_weather")
+        self.assertEqual(weather._attr_device_info, self.entities["station"]._attr_device_info)
+        self.fetch(self.clock.now, "Температура -2°C | Ветер 0 м/с | Погода: переменная облачность")
+        self.assertTrue(weather.available)
+        self.assertEqual(weather.condition, "partlycloudy")
+        self.assertEqual(weather.native_temperature, -2)
+        self.assertEqual(weather.native_wind_speed, 0)
+        self.assertIsNone(weather.humidity)
+        self.clock.advance(timedelta(hours=7))
+        self.assertFalse(weather.available)
+
+    def test_weather_condition_handles_mixed_and_missing_reports(self):
+        for text, expected in (("снег с дождем", "snowy-rainy"), ("гроза с дождем", "lightning-rainy"),
+                               ("туман", "fog"), ("облачно без дождя", "cloudy"), ("не определено", None), (None, None)):
+            with self.subTest(text=text):
+                self.assertEqual(integration.weather.weather_condition(text), expected)
 
     def test_old_entry_defaults_preserve_station_interval_and_options(self):
         self.assertEqual(self.coordinator.max_observation_age, timedelta(hours=6))
@@ -515,11 +539,41 @@ class SetupTimeoutTests(unittest.TestCase):
             retry = run(flow.async_step_user({"request_timeout": 85}))
             self.assertEqual(client.call_args.kwargs["request_timeout"], 85)
             self.assertEqual({field.key: field.default for field in retry["data_schema"]},
-                             {"country": None, "request_timeout": 85})
-            run(flow.async_step_user({"country": "BY", "request_timeout": 75}))
-            result = run(flow.async_step_station({"station_id": "26851"}))
+                             {"station_id": None, "show_all_stations": False, "request_timeout": 85})
+            result = run(flow.async_step_user({"station_id": "BY_26851", "request_timeout": 75}))
             self.assertEqual(client.call_args.kwargs["request_timeout"], 75)
             self.assertEqual(result["options"], {"request_timeout": 75})
+
+    def test_station_scope_controls_choices_validation_and_warning(self):
+        module = integration.config_flow
+        flow = module.PogodaByConfigFlow()
+        flow.hass = Mock()
+        flow.async_set_unique_id = AsyncMock()
+        flow._abort_if_unique_id_configured = Mock()
+        with patch.object(module, "PogodaByClient") as client, patch.object(module, "selector") as selectors:
+            client.return_value.async_catalog = AsyncMock(return_value={
+                country: {"123": parser.Station(country, "123", name)}
+                for country, name in (("BY", "Minsk"), ("PL", "Warsaw"))
+            })
+            client.return_value.async_observation = AsyncMock()
+            selectors.SelectOptionDict.side_effect = dict
+
+            def choices():
+                return [item["value"] for item in selectors.SelectSelectorConfig.call_args.kwargs["options"]]
+
+            self.assertEqual(run(flow.async_step_user())["step_id"], "user")
+            self.assertEqual(choices(), ["BY_123"])
+            self.assertIn("station_id", run(flow.async_step_user({"station_id": "PL_123"}))["errors"])
+            expanded = run(flow.async_step_user({"show_all_stations": True, "station_id": "BY_123"}))
+            self.assertEqual(expanded["step_id"], "all_stations")
+            self.assertEqual(choices(), ["BY_123", "PL_123"])
+            self.assertEqual(run(flow.async_step_all_stations({"show_all_stations": False}))["step_id"], "user")
+            self.assertEqual(choices(), ["BY_123"])
+            run(flow.async_step_user({"show_all_stations": True}))
+            client.return_value.async_observation.assert_not_awaited()
+            result = run(flow.async_step_all_stations({"show_all_stations": True, "station_id": "PL_123"}))
+            self.assertEqual(result["data"]["country"], "PL")
+            flow.async_set_unique_id.assert_awaited_once_with("PL_123")
 
 
 class OptionsTests(unittest.TestCase):

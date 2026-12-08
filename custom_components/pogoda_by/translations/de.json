@@ -3,18 +3,21 @@
   "config": {
     "step": {
       "user": {
-        "title": "Land auswählen",
-        "description": "Wählen Sie ein Land aus dem aktuellen Pogoda.by-Katalog. Wenn das Laden fehlschlägt, senden Sie das Formular erneut ab, um es noch einmal zu versuchen.",
+        "title": "Wetterstation auswählen",
+        "description": "Standardmäßig werden nur Stationen in Belarus angezeigt. Ändern Sie das Kontrollkästchen und bestätigen Sie das Formular, um die Liste zu aktualisieren.",
         "data": {
-          "country": "Land",
+          "station_id": "Wetterstation",
+          "show_all_stations": "Alle Wetterstationen anzeigen",
           "request_timeout": "Wartezeit auf die Antwort (Sekunden)"
         }
       },
-      "station": {
+      "all_stations": {
         "title": "Wetterstation auswählen",
-        "description": "Wählen Sie eine Station in {country}. Die Zahl in Klammern ist die Stations-ID.",
+        "description": "Der Betrieb mit Stationen außerhalb von Belarus ist nicht garantiert. Standardmäßig werden nur Stationen in Belarus angezeigt. Ändern Sie das Kontrollkästchen und bestätigen Sie das Formular, um die Liste zu aktualisieren.",
         "data": {
-          "station_id": "Wetterstation"
+          "station_id": "Wetterstation",
+          "show_all_stations": "Alle Wetterstationen anzeigen",
+          "request_timeout": "Wartezeit auf die Antwort (Sekunden)"
         }
       }
     },
@@ -22,9 +25,9 @@
       "cannot_connect": "Verbindung zu Pogoda.by nicht möglich. Bitte versuchen Sie es erneut.",
       "invalid_data": "Der Stationskatalog hat ein nicht unterstütztes Format oder ist leer.",
       "no_weather": "Für diese Station sind derzeit keine unterstützten Wetterdaten verfügbar. Versuchen Sie es erneut oder wählen Sie eine andere Station.",
-      "invalid_country": "Wählen Sie ein Land aus der Liste.",
       "invalid_station": "Wählen Sie eine Station aus der Liste.",
-      "invalid_request_timeout": "Geben Sie eine ganze Sekundenzahl von 1 bis 120 ein."
+      "invalid_request_timeout": "Geben Sie eine ganze Sekundenzahl von 1 bis 120 ein.",
+      "no_belarus_stations": "Der Katalog enthält keine Stationen in Belarus. Aktivieren Sie die vollständige Liste, um eine andere Station zu wählen."
     },
     "abort": {
       "already_configured": "Diese Station wurde bereits hinzugefügt."

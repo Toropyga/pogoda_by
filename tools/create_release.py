@@ -15,7 +15,7 @@ def main():
     files = sorted(
         path for path in root.rglob("*")
         if path.is_file() and not any(
-            part in {"__pycache__", ".git", ".venv", ".pytest_cache", ".ruff_cache"}
+            part in {"dist", "__pycache__", ".git", ".venv", ".pytest_cache", ".ruff_cache"}
             for part in path.relative_to(root).parts
         ) and path.suffix not in {".pyc", ".zip"}
     )

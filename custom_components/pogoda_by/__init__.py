@@ -19,7 +19,7 @@ from .dashboard import async_setup_card
 
 _LOGGER = logging.getLogger(__name__)
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
-PLATFORMS = [Platform.SENSOR]
+PLATFORMS = [Platform.SENSOR, Platform.WEATHER]
 PogodaByConfigEntry: TypeAlias = ConfigEntry[PogodaByCoordinator]
 
 

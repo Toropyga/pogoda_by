@@ -35,7 +35,7 @@ class BundleTests(unittest.TestCase):
         for language in ("en", "ru", "be", "pl", "de"):
             translated = json.loads((COMPONENT / f"translations/{language}.json").read_text(encoding="utf-8"))
             self.assertEqual(keys(source), keys(translated))
-            self.assertIn("{country}", translated["config"]["step"]["station"]["description"])
+            self.assertIn("show_all_stations", translated["config"]["step"]["all_stations"]["data"])
         self.assertEqual(source, json.loads((COMPONENT / "translations/en.json").read_text(encoding="utf-8")))
 
     def test_freshness_enum_and_options_translated_in_all_languages(self):

@@ -5,7 +5,7 @@
 Niestandardowa integracja Home Assistant. Pobiera aktualne obserwacje pogodowe z serwisu Belhydromet przez RSS, a listę krajów i stacji — przez API w formacie JSON. Klucz API nie jest wymagany. Integracja nie udostępnia prognozy pogody.
 
 ![License](https://img.shields.io/badge/license-MIT-brightgreen.svg)
-![Version](https://img.shields.io/badge/version-v0.2.3-blue.svg)
+![Version](https://img.shields.io/badge/version-v0.3.0-blue.svg)
 
 > **Integracja jest przeznaczona wyłącznie dla stacji meteorologicznych na Białorusi.** Stacje w innych krajach również mogą działać, ale ich obsługa nie jest gwarantowana. Listę krajów i stacji oraz dane pomiarowe udostępnia serwis Pogoda.by. Autor integracji nie ponosi odpowiedzialności za dane udostępniane przez ten serwis.
 
@@ -24,7 +24,7 @@ Od wersji **Home Assistant 2026.11** HACS jest wbudowany w Home Assistant pod na
 3. Wpisz `https://github.com/Toropyga/pogoda_by` i kliknij **Dodaj / Add**.
 4. Połącz konto GitHub, jeśli pojawi się taka prośba: połączenie jest wymagane dla repozytoriów niestandardowych. Jeśli typ nie zostanie rozpoznany automatycznie, wybierz **Integration**.
 5. Otwórz **Pogoda.by** i wybierz **Zainstaluj / Install**.
-6. Wybierz kraj i stację w formularzu konfiguracji. Jeśli Marketplace poprosi o ponowne uruchomienie, wykonaj je, a następnie przejdź do sekcji konfiguracji poniżej.
+6. Wybierz stację w formularzu konfiguracji. Jeśli Marketplace poprosi o ponowne uruchomienie, wykonaj je, a następnie przejdź do sekcji konfiguracji poniżej.
 
 Pierwsza instalacja może od razu otworzyć konfigurację bez ponownego uruchamiania. Podczas aktualizacji istniejącej instalacji postępuj zgodnie z komunikatem Marketplace dotyczącym ponownego uruchomienia.
 
@@ -55,7 +55,7 @@ Jeśli integracja została zainstalowana ręcznie, dodaj to samo repozytorium do
 [![Dodaj integrację](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=pogoda_by)
 
 1. Otwórz **Ustawienia → Urządzenia oraz usługi → Dodaj integrację → Pogoda.by**.
-2. Wybierz kraj z katalogu, a następnie stację z listy dla tego kraju. Etykieta zawiera rzeczywisty identyfikator stacji, a nie jej pozycję w danych JSON.
+2. Wybierz stację. Domyślna lista obejmuje tylko Białoruś. Aby otworzyć cały katalog, zaznacz **Pokaż wszystkie stacje meteorologiczne** i zatwierdź formularz. Działanie stacji poza Białorusią nie jest gwarantowane.
 3. Poczekaj na pierwszą poprawną odpowiedź RSS. Jeśli stacja nie udostępnia obsługiwanych danych pogodowych, formularz poinformuje o tym i umożliwi wybór innej stacji.
 
 Aby korzystać z kilku stacji, dodaj integrację kilka razy. Ponowne dodanie tej samej stacji jest blokowane. Aby zmienić stację, dodaj nowy wpis i usuń poprzedni, gdy nie będzie już potrzebny.
@@ -64,7 +64,7 @@ Jest to wersja wstępna. Kod źródłowy: https://github.com/Toropyga/pogoda_by.
 
 ## Języki interfejsu
 
-Obsługiwane są języki **białoruski (`be`), polski (`pl`), rosyjski (`ru`), angielski (`en`) i niemiecki (`de`)**. Przetłumaczono wybór kraju i stacji, komunikaty o błędach, ustawienia aktualizacji oraz nazwy sensorów.
+Obsługiwane są języki **białoruski (`be`), polski (`pl`), rosyjski (`ru`), angielski (`en`) i niemiecki (`de`)**. Przetłumaczono wybór stacji i filtrowanie katalogu, komunikaty o błędach, ustawienia aktualizacji oraz nazwy sensorów.
 
 Język jest wybierany automatycznie na podstawie języka interfejsu Home Assistant w profilu użytkownika. Osobny przełącznik języka w integracji nie jest potrzebny. Nazwy encji nadane przez użytkownika nie są nadpisywane.
 
@@ -83,23 +83,34 @@ Obraz źródłowy zapisano jako `assets/pogoda-by-source.png`. Aby ponownie przy
 
 ## Karta na pulpicie
 
-**Pogoda.by Card 0.2.3** jest instalowana i aktualizowana razem z integracją. Podczas instalacji ręcznej skopiuj cały katalog `custom_components/pogoda_by`, łącznie z `frontend`, `brand` i `translations`. Nie jest potrzebne drugie repozytorium karty ani osobne kopiowanie JavaScript do `/config/www`.
+**Pogoda.by Card 0.3.0** jest instalowana i aktualizowana razem z integracją. Podczas instalacji ręcznej skopiuj cały katalog `custom_components/pogoda_by`, łącznie z `frontend`, `brand` i `translations`. Nie jest potrzebne drugie repozytorium karty ani osobne kopiowanie JavaScript do `/config/www`.
 
 Po instalacji lub aktualizacji uruchom ponownie Home Assistant i odśwież przeglądarkę. W edytorze pulpitu wybierz **Dodaj kartę → Pogoda.by Card**, a następnie skonfigurowaną stację. Użytkownik sam umieszcza kartę na wybranym pulpicie; zasób JavaScript jest rejestrowany automatycznie przy standardowym zarządzaniu zasobami w interfejsie.
 
 Karta wyświetla temperaturę, opis pogody, wiatr, ciśnienie i czas obserwacji. Oznacza nieaktualne dane, obsługuje widok kompaktowy, jasny i ciemny motyw oraz pięć języków. Wilgotność, porywy i widoczność pojawiają się tylko wtedy, gdy dane są dostępne. Kliknięcie odczytu otwiera szczegóły encji. Opcjonalny wykres temperatury korzysta z Recorder/History Home Assistant; karta nie tworzy prognozy.
 
-Przykład konfiguracji — zastąp `BY_26850` własną stacją lub wybierz ją w edytorze wizualnym:
+Przykład konfiguracji — zastąp `weather.pogoda_by_minsk` własną stacją lub wybierz ją w edytorze wizualnym:
 
 ```yaml
 type: custom:pogoda-by-card
-station: BY_26850
+entity: weather.pogoda_by_minsk
 show_details: true
 show_graph: true
 hours_to_show: 24
 stale_after: 180
 compact: false
 language: auto
+```
+
+### Wbudowana karta pogody
+
+Podaj identyfikator encji pogodowej swojej stacji. Karta pokaże ostatnią obserwację.
+
+```yaml
+type: weather-forecast
+entity: weather.pogoda_by_minsk
+show_current: true
+show_forecast: false
 ```
 
 ### Pełny i kompaktowy widok
@@ -116,7 +127,7 @@ compact: true
 
 ### Zasoby YAML
 
-Przy **zasobach zarządzanych w YAML** (`lovelace.resource_mode: yaml`) dodaj `/pogoda_by/pogoda-by-card.js?v=0.2.3` z `type: module` do istniejącej listy zasobów, przeładuj zasoby i odśwież przeglądarkę. Pulpit YAML może korzystać z zasobów zarządzanych w interfejsie; o automatycznej rejestracji decyduje tryb zarządzania zasobami.
+Przy **zasobach zarządzanych w YAML** (`lovelace.resource_mode: yaml`) dodaj `/pogoda_by/pogoda-by-card.js?v=0.3.0` z `type: module` do istniejącej listy zasobów, przeładuj zasoby i odśwież przeglądarkę. Pulpit YAML może korzystać z zasobów zarządzanych w interfejsie; o automatycznej rejestracji decyduje tryb zarządzania zasobami.
 
 Dodaj poniższy wpis do `configuration.yaml`, łącząc go z istniejącymi sekcjami `lovelace` i `resources` oraz zachowując pozostałe zasoby:
 
@@ -124,13 +135,13 @@ Dodaj poniższy wpis do `configuration.yaml`, łącząc go z istniejącymi sekcj
 lovelace:
   resource_mode: yaml
   resources:
-    - url: /pogoda_by/pogoda-by-card.js?v=0.2.3
+    - url: /pogoda_by/pogoda-by-card.js?v=0.3.0
       type: module
 ```
 
 Po aktualizacji integracji uruchom ponownie Home Assistant. Po zmianie zasobów YAML wykonaj akcję `lovelace.reload_resources` lub uruchom ponownie Home Assistant. Odśwież przeglądarkę przez **Ctrl+F5** i ponownie otwórz **Dodaj kartę**.
 
-Aby sprawdzić zasób, otwórz `/pogoda_by/pogoda-by-card.js?v=0.2.3` pod adresem swojego Home Assistant. Powinien zostać wyświetlony JavaScript. Przy błędzie **404** sprawdź obecność `/config/custom_components/pogoda_by/frontend/pogoda-by-card.js` oraz poprawne uruchomienie integracji.
+Aby sprawdzić zasób, otwórz `/pogoda_by/pogoda-by-card.js?v=0.3.0` pod adresem swojego Home Assistant. Powinien zostać wyświetlony JavaScript. Przy błędzie **404** sprawdź obecność `/config/custom_components/pogoda_by/frontend/pogoda-by-card.js` oraz poprawne uruchomienie integracji.
 
 Aktualizacja zachowuje skonfigurowane stacje i zmienia URL zasobu karty. W trybie storage poprzedni ręczny wpis `/local/pogoda-by-card.js` jest przenoszony automatycznie, a duplikaty znanych lokalnych adresów karty są scalane. Zmienione identyfikatory entity_id sensorów są obsługiwane.
 
@@ -186,7 +197,7 @@ Sensory diagnostyczne powstają także po pierwszej odpowiedzi bez daty:
 
 Przy awarii źródła pomiary są niedostępne, a diagnostyka zachowuje ostatnie dane; obserwacja nadal może się zestarzeć. Metadane stacji pozostają dostępne. Dane diagnostyczne są przechowywane w pamięci podczas załadowania wpisu; po uruchomieniu nadal wymagane jest pierwsze udane pobranie. Poprawny RSS nie gwarantuje aktualnej pogody. Aktualności bieżących danych źródła nie badano w tej zmianie.
 
-Encja `weather` z prognozą nie jest tworzona. Obserwacje można wyświetlać w Pogoda.by Card lub standardowych kartach encji, kafelkach i wykresach sensorów. Odczyty liczbowe mają device_class, state_class i standardowe jednostki Home Assistant.
+Każda stacja udostępnia encję `weather` z bieżącymi obserwacjami. Podaj jej rzeczywisty identyfikator w karcie Pogoda.by lub wbudowanej karcie pogody (`show_forecast: false`). Dotychczasowa opcja `station` nadal działa. Odczyty liczbowe mają device_class, state_class i standardowe jednostki Home Assistant.
 
 ## Weryfikacja
 
@@ -215,7 +226,7 @@ logger:
 
 ## Stan weryfikacji tej wersji
 
-Dla wersji 0.2.3 lokalnie przeszło **82 testów Pythona i 26 testów logiki karty**, a także kontrole składni, spójności kluczy tłumaczeń i białych znaków. Testy karty używają minimalnego modelu DOM, a testy koordynatora, sensorów, opcji i rejestracji — atrap API Home Assistant; nie potwierdzają działania w rzeczywistym interfejsie Home Assistant.
+Dla wersji 0.3.0 lokalnie przeszło **85 testów Pythona i 28 testów logiki karty**, a także kontrole składni, spójności kluczy tłumaczeń i białych znaków. Testy karty używają minimalnego modelu DOM, a testy koordynatora, sensorów, opcji i rejestracji — atrap API Home Assistant; nie potwierdzają działania w rzeczywistym interfejsie Home Assistant.
 
 Rzeczywiste odpowiedzi API/RSS, rejestracja zasobu, wykres danych Recorder i wygląd na komputerze oraz telefonie wymagają jeszcze sprawdzenia. Szczegóły po rosyjsku: [stan weryfikacji](../VALIDATION.md). Docelowa minimalna wersja to Home Assistant 2025.1; zgodność podczas rzeczywistego uruchomienia nie została jeszcze potwierdzona.
 

@@ -1,7 +1,7 @@
-/* Pogoda.by Card 0.2.3 | MIT | Bundled with the Pogoda.by integration. */
+/* Pogoda.by Card 0.3.0 | MIT | Bundled with the Pogoda.by integration. */
 (() => {
   "use strict";
-  const VERSION = "0.2.3";
+  const VERSION = "0.3.0";
   const FIELDS = ["temperature", "pressure", "pressure_trend", "wind_speed", "wind_direction", "condition", "observation_time", "station", "humidity", "wind_gust", "visibility"];
   const DEFAULTS = { show_details: true, show_graph: true, show_observation: true, compact: false, hours_to_show: 24, stale_after: 180, language: "auto" };
   const TEXT = {
@@ -30,6 +30,7 @@
 
   function normalize(config) {
     const result = { ...DEFAULTS, ...config };
+    if (result.entity !== undefined && (typeof result.entity !== "string" || !/^(weather|sensor)\.[a-z0-9_]+$/.test(result.entity))) throw new Error("entity must be a Pogoda.by weather entity or station sensor");
     if (result.station && !/^[A-Z]{2}_[\w-]+$/.test(result.station)) throw new Error("station must be COUNTRY_STATION_ID, e.g. BY_26850");
     if (!Number.isInteger(result.hours_to_show) || result.hours_to_show < 1 || result.hours_to_show > 168) throw new Error("hours_to_show: 1–168");
     if (!Number.isInteger(result.stale_after) || result.stale_after < 5 || result.stale_after > 10080) throw new Error("stale_after: 5–10080 minutes");
@@ -62,28 +63,42 @@
     const result = new Map();
     for (const entry of entries) {
       if (entry.platform !== "pogoda_by" || entry.disabled_by) continue;
-      const field = FIELDS.find(key => entry.unique_id?.endsWith(`_${key}`));
+      const field = entry.entity_id.startsWith("weather.") && entry.unique_id?.endsWith("_weather") ? "weather" : FIELDS.find(key => entry.unique_id?.endsWith(`_${key}`));
       if (!field) continue;
       const id = entry.unique_id.slice(0, -field.length - 1);
       if (!/^[A-Z]{2}_[\w-]+$/.test(id)) continue;
       if (!result.has(id)) result.set(id, { id, name: id.replace("_", " · "), entities: {} });
       const station = result.get(id);
+      if (field === "weather") {
+        station.weather = entry.entity_id;
+        continue;
+      }
       station.entities[field] = entry.entity_id;
       if (field === "station" && available(hass.states[entry.entity_id])) station.name = hass.states[entry.entity_id].state;
     }
     // Station metadata also lets the editor list stations before the registry arrives.
     for (const [entityId, state] of Object.entries(hass.states || {})) {
       const a = state.attributes || {};
-      if (!entityId.startsWith("sensor.") || !a.observation_url || !a.country || !a.station_id) continue;
+      const isWeather = entityId.startsWith("weather.");
+      if ((!isWeather && !entityId.startsWith("sensor.")) || !a.observation_url || !a.country || !a.station_id) continue;
       if (!String(a.observation_url).startsWith("https://pogoda.by/")) continue;
       const id = `${a.country}_${a.station_id}`;
       if (!/^[A-Z]{2}_[\w-]+$/.test(id)) continue;
       if (!result.has(id)) result.set(id, { id, name: a.name || id, entities: {} });
       const station = result.get(id);
+      if (isWeather) {
+        station.weather = entityId;
+        continue;
+      }
       station.entities.station = entityId;
       if (available(state)) station.name = state.state;
     }
     return [...result.values()].sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  function selectedStation(list, config) {
+    if (config.entity) return list.find(s => s.weather === config.entity || s.entities.station === config.entity);
+    return list.find(s => s.id === config.station);
   }
 
   function weatherIcon(description) {
@@ -150,7 +165,11 @@
       });
     }
     static getConfigElement() { return document.createElement("pogoda-by-card-editor"); }
-    static getStubConfig(hass) { return { station: stations(hass)[0]?.id || "", show_graph: true }; }
+    static getStubConfig(hass) {
+      const first = stations(hass)[0];
+      const entity = first?.weather || first?.entities.station;
+      return entity ? { entity, show_graph: true } : { station: "", show_graph: true };
+    }
     getCardSize() { return this._config?.compact ? 3 : this._config?.show_graph ? 11 : 7; }
     getGridOptions() { return { columns: this._config?.compact ? 6 : 12, rows: "auto", min_columns: 6 }; }
     setConfig(config) { this._config = normalize(config); this._signature = ""; this._render(); }
@@ -160,8 +179,9 @@
     }
     disconnectedCallback() { clearInterval(this._timer); }
     _resolve() {
-      const found = stations(this._hass, this._entries).find(s => s.id === this._config.station);
-      return { id: this._config.station, name: found?.name || this._config.station || "Pogoda.by", entities: { ...found?.entities, ...this._config.entities } };
+      const found = selectedStation(stations(this._hass, this._entries), this._config);
+      const id = found?.id || (this._config.entity ? undefined : this._config.station);
+      return { id, name: found?.name || this._config.entity || id || "Pogoda.by", entities: { ...found?.entities, ...this._config.entities } };
     }
     _format(state) {
       if (!available(state)) return "—";
@@ -250,7 +270,7 @@
       const signature = JSON.stringify([this._config, list, t, this._loading, this._registryError]);
       if (signature === this._signature) return;
       this._signature = signature;
-      const selected = this._config.station;
+      const selected = selectedStation(list, this._config)?.id || this._config.entity || this._config.station;
       if (selected && !list.some(s => s.id === selected)) list.push({ id: selected, name: selected });
       const toggle = (key, label, disabled = false) => `<label class="toggle"><span>${escape(label)}</span><input type="checkbox" data-key="${key}" ${this._config[key] ? "checked" : ""} ${disabled ? "disabled" : ""}></label>`;
       this.shadowRoot.innerHTML = `<style>:host{display:block;color:var(--primary-text-color,#26384a)}*{box-sizing:border-box}.form{display:grid;gap:16px;padding:8px 0}label{font:inherit;display:grid;gap:6px;font-size:14px}input,select{font:inherit;color:inherit;background:var(--card-background-color,#fff);border:1px solid var(--divider-color,#aab7c2);border-radius:8px;padding:11px;width:100%;min-width:0}.toggle{display:flex;align-items:center;justify-content:space-between;gap:20px}.toggle input{width:20px;height:20px;accent-color:var(--primary-color,#3583b8)}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}p{font-size:13px;line-height:1.5;color:var(--secondary-text-color,#6c8193);margin:0}input:focus-visible,select:focus-visible{outline:2px solid var(--primary-color,#3583b8);outline-offset:2px}</style><div class="form"><label>${escape(t.station)}<select data-key="station"><option value="">${escape(t.choose)}</option>${list.map(s => `<option value="${escape(s.id)}" ${s.id === selected ? "selected" : ""}>${escape(s.name)} · ${escape(s.id)}</option>`).join("")}</select></label>${this._loading || this._registryError || !list.length ? `<p>${escape(this._loading ? t.loading : this._registryError ? t.registryError : t.noStations)}</p>` : ""}<label>${escape(t.name)}<input data-key="name" value="${escape(this._config.name || "")}"></label><label>${escape(t.view)}<select data-key="compact"><option value="false" ${!this._config.compact ? "selected" : ""}>${escape(t.full)}</option><option value="true" ${this._config.compact ? "selected" : ""}>${escape(t.compact)}</option></select></label>${this._config.compact ? `<p>${escape(t.compactHelp)}</p>` : ""}${toggle("show_details", t.details)}${toggle("show_graph", t.graph, this._config.compact)}${toggle("show_observation", t.observation)}<div class="row"><label>${escape(t.hours)}<input data-key="hours_to_show" type="number" min="1" max="168" step="1" value="${this._config.hours_to_show}" ${this._config.compact ? "disabled" : ""}></label><label>${escape(t.staleAfter)}<input data-key="stale_after" type="number" min="5" max="10080" step="1" value="${this._config.stale_after}"></label></div><label>${escape(t.language)}<select data-key="language">${Object.entries({ auto: t.auto, ru: "Русский", be: "Беларуская", pl: "Polski", en: "English", de: "Deutsch" }).map(([key, name]) => `<option value="${key}" ${this._config.language === key ? "selected" : ""}>${escape(name)}</option>`).join("")}</select></label></div>`;
@@ -259,6 +279,15 @@
         if (!key || input.disabled || !input.reportValidity()) return;
         const value = input.type === "checkbox" ? input.checked : key === "compact" ? input.value === "true" : input.type === "number" ? Number(input.value) : input.value;
         const next = { ...this._config, [key]: value };
+        if (key === "station") {
+          const station = list.find(s => s.id === value);
+          const entity = station?.weather || station?.entities?.station;
+          delete next.entity;
+          if (entity) {
+            next.entity = entity;
+            delete next.station;
+          }
+        }
         // Keep standard Lovelace options (visibility, grid_options, etc.).
         this._config = normalize(next);
         this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: { ...this._config } }, bubbles: true, composed: true }));

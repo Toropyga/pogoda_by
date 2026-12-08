@@ -5,7 +5,7 @@
 Eine benutzerdefinierte Integration für Home Assistant. Sie ruft die aktuelle Wetterbeobachtung von Belhydromet per RSS ab; die Liste der Länder und Stationen stammt aus einer JSON-API. Es ist kein API-Schlüssel erforderlich. Wettervorhersagen werden nicht bereitgestellt.
 
 ![License](https://img.shields.io/badge/license-MIT-brightgreen.svg)
-![Version](https://img.shields.io/badge/version-v0.2.3-blue.svg)
+![Version](https://img.shields.io/badge/version-v0.3.0-blue.svg)
 
 > **Die Integration ist ausschließlich für Wetterstationen in Belarus vorgesehen.** Stationen in anderen Ländern können ebenfalls funktionieren. Ihre Unterstützung ist jedoch nicht garantiert. Pogoda.by stellt die Liste der Länder und Wetterstationen sowie die Beobachtungsdaten bereit. Der Autor der Integration übernimmt keine Verantwortung für die von Pogoda.by bereitgestellten Daten.
 
@@ -24,7 +24,7 @@ Ab **Home Assistant 2026.11** ist HACS als **Marketplace** direkt in Home Assist
 3. Geben Sie `https://github.com/Toropyga/pogoda_by` ein und wählen Sie **Hinzufügen / Add**.
 4. Verbinden Sie GitHub, falls dazu aufgefordert wird: Für benutzerdefinierte Repositorys ist eine Verbindung erforderlich. Wenn der Inhaltstyp nicht automatisch erkannt wird, wählen Sie **Integration**.
 5. Öffnen Sie **Pogoda.by** und wählen Sie **Installieren / Install**.
-6. Wählen Sie im Konfigurationsdialog ein Land und eine Station aus. Falls der Marketplace einen Neustart anfordert, führen Sie ihn zuerst aus und folgen Sie dann dem Abschnitt zur Konfiguration weiter unten.
+6. Wählen Sie im Konfigurationsdialog eine Station aus. Falls der Marketplace einen Neustart anfordert, führen Sie ihn zuerst aus und folgen Sie dann dem Abschnitt zur Konfiguration weiter unten.
 
 Bei der ersten Installation öffnet sich die Konfiguration möglicherweise sofort ohne Neustart. Beim Aktualisieren einer bestehenden Installation folgen Sie der Benachrichtigung des Marketplace zum Neustart.
 
@@ -55,7 +55,7 @@ Wenn die Integration bereits manuell installiert wurde, fügen Sie dasselbe Repo
 [![Integration hinzufügen](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=pogoda_by)
 
 1. Öffnen Sie **Einstellungen → Geräte & Dienste → Integration hinzufügen → Pogoda.by**.
-2. Wählen Sie ein Land aus dem Katalog und anschließend eine Station aus der Liste dieses Landes. Die Beschriftung enthält die tatsächliche Stations-ID und nicht ihre Position in den JSON-Daten.
+2. Wählen Sie eine Station. Standardmäßig erscheinen nur Stationen in Belarus. Aktivieren Sie **Alle Wetterstationen anzeigen** und bestätigen Sie das Formular für den vollständigen Katalog. Der Betrieb mit Stationen außerhalb von Belarus ist nicht garantiert.
 3. Warten Sie auf die erste erfolgreiche RSS-Antwort. Wenn die Station keine unterstützten Wetterdaten veröffentlicht, meldet das Formular dies und lässt Sie eine andere Station auswählen.
 
 Um mehrere Stationen zu verwenden, fügen Sie die Integration mehrfach hinzu. Das erneute Hinzufügen derselben Station wird blockiert. Um eine Station zu wechseln, fügen Sie einen neuen Eintrag hinzu und entfernen Sie den alten, sobald er nicht mehr benötigt wird.
@@ -83,23 +83,34 @@ Das Quellbild ist unter `assets/pogoda-by-source.png` gespeichert. Um die benöt
 
 ## Dashboard-Karte
 
-**Pogoda.by Card 0.2.3** wird zusammen mit der Integration installiert und aktualisiert. Kopieren Sie bei manueller Installation das gesamte Verzeichnis `custom_components/pogoda_by`, einschließlich `frontend`, `brand` und `translations`. Ein zweites Karten-Repository oder eine separate Kopie nach `/config/www` ist nicht erforderlich.
+**Pogoda.by Card 0.3.0** wird zusammen mit der Integration installiert und aktualisiert. Kopieren Sie bei manueller Installation das gesamte Verzeichnis `custom_components/pogoda_by`, einschließlich `frontend`, `brand` und `translations`. Ein zweites Karten-Repository oder eine separate Kopie nach `/config/www` ist nicht erforderlich.
 
 Starten Sie nach Installation oder Aktualisierung Home Assistant neu und aktualisieren Sie die Browserseite. Wählen Sie im Dashboard-Editor **Karte hinzufügen → Pogoda.by Card** und anschließend eine konfigurierte Station. Die Karte platzieren Sie selbst auf dem gewünschten Dashboard; die JavaScript-Ressource wird bei der üblichen Ressourcenverwaltung über die Oberfläche automatisch registriert.
 
 Die Karte zeigt Temperatur, Wetterbeschreibung, Wind, Luftdruck und Beobachtungszeit. Sie kennzeichnet veraltete Daten und unterstützt eine kompakte Ansicht, helle und dunkle Themen sowie fünf Oberflächensprachen. Luftfeuchtigkeit, Böen und Sichtweite erscheinen nur bei verfügbaren Daten. Ein Klick auf einen Messwert öffnet die Entitätsdetails. Das optionale Temperaturdiagramm nutzt Recorder/History von Home Assistant; eine Vorhersage wird nicht erzeugt.
 
-Beispielkonfiguration — ersetzen Sie `BY_26850` durch Ihre Station oder wählen Sie diese im visuellen Editor:
+Beispielkonfiguration — ersetzen Sie `weather.pogoda_by_minsk` durch Ihre Station oder wählen Sie diese im visuellen Editor:
 
 ```yaml
 type: custom:pogoda-by-card
-station: BY_26850
+entity: weather.pogoda_by_minsk
 show_details: true
 show_graph: true
 hours_to_show: 24
 stale_after: 180
 compact: false
 language: auto
+```
+
+### Integrierte Wetterkarte
+
+Geben Sie die ID der Wetterentität Ihrer Station an. Die Karte zeigt die letzte Beobachtung.
+
+```yaml
+type: weather-forecast
+entity: weather.pogoda_by_minsk
+show_current: true
+show_forecast: false
 ```
 
 ### Vollständige und kompakte Ansicht
@@ -116,7 +127,7 @@ compact: true
 
 ### YAML-Ressourcen
 
-Bei **YAML-verwalteten Ressourcen** (`lovelace.resource_mode: yaml`) ergänzen Sie `/pogoda_by/pogoda-by-card.js?v=0.2.3` mit `type: module` in der vorhandenen Ressourcenliste. Laden Sie danach die Ressourcen und die Browserseite neu. Ein YAML-Dashboard kann Ressourcen aus der Oberfläche verwenden; entscheidend für die automatische Registrierung ist der Ressourcenmodus.
+Bei **YAML-verwalteten Ressourcen** (`lovelace.resource_mode: yaml`) ergänzen Sie `/pogoda_by/pogoda-by-card.js?v=0.3.0` mit `type: module` in der vorhandenen Ressourcenliste. Laden Sie danach die Ressourcen und die Browserseite neu. Ein YAML-Dashboard kann Ressourcen aus der Oberfläche verwenden; entscheidend für die automatische Registrierung ist der Ressourcenmodus.
 
 Ergänzen Sie Folgendes in `configuration.yaml`. Führen Sie es mit den vorhandenen Abschnitten `lovelace` und `resources` zusammen und behalten Sie andere Ressourcen bei:
 
@@ -124,13 +135,13 @@ Ergänzen Sie Folgendes in `configuration.yaml`. Führen Sie es mit den vorhande
 lovelace:
   resource_mode: yaml
   resources:
-    - url: /pogoda_by/pogoda-by-card.js?v=0.2.3
+    - url: /pogoda_by/pogoda-by-card.js?v=0.3.0
       type: module
 ```
 
 Starten Sie Home Assistant nach einer Aktualisierung der Integration neu. Nach Änderungen an YAML-Ressourcen führen Sie die Aktion `lovelace.reload_resources` aus oder starten Home Assistant neu. Aktualisieren Sie den Browser mit **Strg+F5** und öffnen Sie **Karte hinzufügen** erneut.
 
-Öffnen Sie zur Prüfung `/pogoda_by/pogoda-by-card.js?v=0.2.3` unter der Adresse Ihres Home Assistant. JavaScript sollte angezeigt werden. Prüfen Sie bei **404**, ob `/config/custom_components/pogoda_by/frontend/pogoda-by-card.js` vorhanden ist und die Integration erfolgreich gestartet wurde.
+Öffnen Sie zur Prüfung `/pogoda_by/pogoda-by-card.js?v=0.3.0` unter der Adresse Ihres Home Assistant. JavaScript sollte angezeigt werden. Prüfen Sie bei **404**, ob `/config/custom_components/pogoda_by/frontend/pogoda-by-card.js` vorhanden ist und die Integration erfolgreich gestartet wurde.
 
 Aktualisierungen erhalten konfigurierte Stationen und aktualisieren die Ressourcen-URL. Ein vorhandener manueller Eintrag `/local/pogoda-by-card.js` wird im Storage-Modus automatisch migriert; doppelte Einträge an den bekannten lokalen Kartenpfaden werden zusammengeführt. Umbenannte entity_id-Werte der Sensoren werden unterstützt.
 
@@ -186,7 +197,7 @@ Diagnosesensoren werden auch nach der ersten Antwort ohne Datum erstellt:
 
 Bei Quellenausfällen sind Messungen nicht verfügbar, während die Diagnose die letzten Werte behält; die Beobachtung kann weiterhin veralten. Stationsmetadaten bleiben verfügbar. Diagnosedaten liegen während des geladenen Eintrags im Speicher; nach dem Start ist weiterhin ein erster erfolgreicher Abruf nötig. Gültiges RSS garantiert keine aktuelle Wetterlage. Die tatsächliche Aktualität der derzeitigen Quelldaten wurde bei dieser Änderung nicht untersucht.
 
-Es wird keine `weather`-Entität mit Vorhersage erstellt. Zeigen Sie Beobachtungen mit Pogoda.by Card oder Standard-Entitätskarten, Kacheln und Sensordiagrammen an. Numerische Messwerte besitzen device_class, state_class und die Standardeinheiten von Home Assistant.
+Jede Station stellt eine `weather`-Entität mit aktuellen Beobachtungen bereit. Verwenden Sie ihre tatsächliche ID in der Pogoda.by-Karte oder in der integrierten Wetterkarte (`show_forecast: false`). Bestehende Konfigurationen mit `station` funktionieren weiterhin. Numerische Messwerte besitzen device_class, state_class und die Standardeinheiten von Home Assistant.
 
 ## Überprüfung
 
@@ -215,7 +226,7 @@ logger:
 
 ## Prüfstatus dieser Version
 
-Für Version 0.2.3 bestehen lokal **82 Python-Tests und 26 Tests der Kartenlogik** sowie Prüfungen von Syntax, Übersetzungsschlüsseln und Leerzeichen. Die Kartentests verwenden einen minimalen DOM-Ersatz, die Koordinator-, Sensor-, Options- und Registrierungstests Nachbildungen der Home-Assistant-APIs; damit ist die Funktion im tatsächlichen Frontend noch nicht nachgewiesen.
+Für Version 0.3.0 bestehen lokal **85 Python-Tests und 28 Tests der Kartenlogik** sowie Prüfungen von Syntax, Übersetzungsschlüsseln und Leerzeichen. Die Kartentests verwenden einen minimalen DOM-Ersatz, die Koordinator-, Sensor-, Options- und Registrierungstests Nachbildungen der Home-Assistant-APIs; damit ist die Funktion im tatsächlichen Frontend noch nicht nachgewiesen.
 
 Echte API/RSS-Antworten, Ressourcenregistrierung, Recorder-Verlaufsdiagramm und Darstellung auf Computer und Mobilgerät müssen noch geprüft werden. Einzelheiten auf Russisch: [Prüfstatus](../VALIDATION.md). Die angestrebte Mindestversion bleibt Home Assistant 2025.1; die tatsächliche Laufzeitkompatibilität ist noch nicht bestätigt.
 

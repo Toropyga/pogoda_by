@@ -3,18 +3,21 @@
   "config": {
     "step": {
       "user": {
-        "title": "Wybierz kraj",
-        "description": "Wybierz kraj z katalogu Pogoda.by. Jeśli pobieranie się nie powiedzie, wyślij formularz ponownie.",
+        "title": "Wybierz stację meteorologiczną",
+        "description": "Domyślnie lista obejmuje tylko stacje na Białorusi. Zmień ustawienie i zatwierdź formularz, aby odświeżyć listę.",
         "data": {
-          "country": "Kraj",
+          "station_id": "Stacja meteorologiczna",
+          "show_all_stations": "Pokaż wszystkie stacje meteorologiczne",
           "request_timeout": "Czas oczekiwania na odpowiedź (sekundy)"
         }
       },
-      "station": {
+      "all_stations": {
         "title": "Wybierz stację meteorologiczną",
-        "description": "Wybierz stację w kraju {country}. W nawiasach kwadratowych podano identyfikator stacji.",
+        "description": "Działanie stacji poza Białorusią nie jest gwarantowane. Domyślnie lista obejmuje tylko stacje na Białorusi. Zmień ustawienie i zatwierdź formularz, aby odświeżyć listę.",
         "data": {
-          "station_id": "Stacja meteorologiczna"
+          "station_id": "Stacja meteorologiczna",
+          "show_all_stations": "Pokaż wszystkie stacje meteorologiczne",
+          "request_timeout": "Czas oczekiwania na odpowiedź (sekundy)"
         }
       }
     },
@@ -22,9 +25,9 @@
       "cannot_connect": "Nie można połączyć się z Pogoda.by. Spróbuj ponownie.",
       "invalid_data": "Katalog stacji jest pusty lub ma nieobsługiwany format.",
       "no_weather": "Stacja nie udostępnia teraz obsługiwanych danych pogodowych. Spróbuj ponownie lub wybierz inną stację.",
-      "invalid_country": "Wybierz kraj z listy.",
       "invalid_station": "Wybierz stację z listy.",
-      "invalid_request_timeout": "Wpisz całkowitą liczbę sekund od 1 do 120."
+      "invalid_request_timeout": "Wpisz całkowitą liczbę sekund od 1 do 120.",
+      "no_belarus_stations": "W katalogu nie ma stacji na Białorusi. Włącz pełną listę, aby wybrać inną stację."
     },
     "abort": {
       "already_configured": "Ta stacja została już dodana."

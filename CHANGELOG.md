@@ -11,6 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Inclusion in the community Marketplace / HACS catalogue (separate from Home Assistant Core)
 - Enhanced debugging logging for troubleshooting
 
+## [0.3.0] - 2026-12-08
+
+- Default station setup to Belarus. Opt in to browse the full catalogue with a notice about stations outside Belarus.
+- Add a current-weather entity for every configured station.
+- Select a weather entity or station sensor with `entity` in the dashboard card. Existing `station` configurations remain supported.
+
+For YAML-managed dashboard resources, update the module URL to `/pogoda_by/pogoda-by-card.js?v=0.3.0` and refresh the dashboard.
+
 ---
 
 ## [0.2.3] - 2026-11-23
