@@ -109,7 +109,7 @@ language: auto
 | `type` | — | Erforderlich. Verwenden Sie `custom:pogoda-by-card`. |
 | `entity` | — | Pogoda.by-Wetterentität `weather.*` oder diagnostischer Stationssensor `sensor.*`. Hat Vorrang vor `station`. |
 | `station` | — | Stationskennung, z. B. `BY_26858`. Alternative zu `entity`. |
-| `entities` | — | Zuordnung von Messgrößen zu `sensor.*`-IDs. Überschreibt die automatische Erkennung je Schlüssel. Auch allein verwendbar. `temperature` `pressure` `pressure_trend` `wind_speed` `wind_direction` `condition` `observation_time` `station` `humidity` `wind_gust` `visibility`. |
+| `entities` | — | Zuordnung von Messgrößen zu `sensor.*`-IDs. Überschreibt die automatische Erkennung je Schlüssel. Auch allein verwendbar. |
 | `name` | — | Eigener Titel (Text). Standardmäßig der Stationsname. |
 | `compact` | `false` | Aktiviert die Kompaktansicht. |
 | `show_details` | `true` | Zeigt Wind und Luftdruck. In der Vollansicht zusätzlich verfügbare Luftfeuchte, Böen und Sichtweite. |
@@ -118,6 +118,22 @@ language: auto
 | `show_observation` | `true` | Zeigt Datum und Uhrzeit der Beobachtung. Die Aktualitätsanzeige bleibt sichtbar. |
 | `stale_after` | `180` | Altersschwelle der Karte in Minuten, ganze Zahl von 5 bis 10080. Das Abrufintervall wird separat eingestellt. |
 | `language` | `auto` | Oberflächensprache: `auto` (Home Assistant), `de`, `en`, `ru`, `be`, `pl`. |
+
+#### Sensorzuordnung unter `entities`
+
+| Schlüssel | Zugehöriger Sensor |
+| --- | --- |
+| `temperature` | Lufttemperatur. Dieser Sensor liefert auch die Daten für das Verlaufsdiagramm |
+| `pressure` | Luftdruck |
+| `pressure_trend` | Luftdrucktendenz (steigend oder fallend) |
+| `wind_speed` | Windgeschwindigkeit |
+| `wind_direction` | Windrichtung |
+| `condition` | Wetterbeschreibung der Station |
+| `observation_time` | Zeitpunkt der Beobachtung zur Bestimmung des Datenalters |
+| `station` | Diagnosesensor mit Namen und Metadaten der Station |
+| `humidity` | Relative Luftfeuchtigkeit |
+| `wind_gust` | Geschwindigkeit der Windböen |
+| `visibility` | Horizontale Sichtweite |
 
 ### Integrierte Wetterkarte
 

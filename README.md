@@ -109,7 +109,7 @@ language: auto
 | `type` | — | Required. Use `custom:pogoda-by-card`. |
 | `entity` | — | Pogoda.by `weather.*` entity or diagnostic station `sensor.*`. Takes precedence over `station`. |
 | `station` | — | Station key such as `BY_26858`. Alternative to `entity`. |
-| `entities` | — | Mapping of measurement keys to actual `sensor.*` IDs. Overrides automatic discovery per key. Can also be used alone. `temperature` `pressure` `pressure_trend` `wind_speed` `wind_direction` `condition` `observation_time` `station` `humidity` `wind_gust` `visibility`. |
+| `entities` | — | Mapping of measurement keys to actual `sensor.*` IDs. Overrides automatic discovery per key. Can also be used alone. |
 | `name` | — | Custom title (text). Defaults to the station name. |
 | `compact` | `false` | Boolean. Enable for the compact layout. |
 | `show_details` | `true` | Boolean. Show wind and pressure. The full view also shows available humidity, gust and visibility readings. |
@@ -118,6 +118,22 @@ language: auto
 | `show_observation` | `true` | Boolean. Show the observation date and time. The freshness indicator remains visible when disabled. |
 | `stale_after` | `180` | Age threshold in minutes for the card’s stale indicator, integer 5–10080. The integration polling interval is configured separately. |
 | `language` | `auto` | Interface language: `auto` (Home Assistant), `en`, `ru`, `be`, `pl`, `de`. |
+
+#### Sensor mapping in `entities`
+
+| Key | Sensor to select |
+| --- | --- |
+| `temperature` | Temperature, also used for the history graph |
+| `pressure` | Atmospheric pressure |
+| `pressure_trend` | Pressure trend (rising or falling) |
+| `wind_speed` | Wind speed |
+| `wind_direction` | Wind direction |
+| `condition` | Weather description from the station |
+| `observation_time` | Observation timestamp used to determine freshness |
+| `station` | Diagnostic station sensor with the station name and metadata |
+| `humidity` | Relative humidity |
+| `wind_gust` | Wind gust speed |
+| `visibility` | Horizontal visibility |
 
 ### Built-in weather card
 

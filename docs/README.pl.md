@@ -109,7 +109,7 @@ language: auto
 | `type` | — | Wymagane. Wpisz `custom:pogoda-by-card`. |
 | `entity` | — | Encja pogody Pogoda.by `weather.*` lub czujnik diagnostyczny stacji `sensor.*`. Ma pierwszeństwo przed `station`. |
 | `station` | — | Kod stacji, np. `BY_26858`. Alternatywa dla `entity`. |
-| `entities` | — | Mapa pomiarów i identyfikatorów `sensor.*`. Podane czujniki zastępują wykryte automatycznie. Można używać samodzielnie. `temperature` `pressure` `pressure_trend` `wind_speed` `wind_direction` `condition` `observation_time` `station` `humidity` `wind_gust` `visibility`. |
+| `entities` | — | Mapa pomiarów i identyfikatorów `sensor.*`. Podane czujniki zastępują wykryte automatycznie. Można używać samodzielnie. |
 | `name` | — | Własny tytuł (tekst). Domyślnie nazwa stacji. |
 | `compact` | `false` | Włącza widok kompaktowy. |
 | `show_details` | `true` | Pokazuje wiatr i ciśnienie. W pełnym widoku także dostępną wilgotność, porywy i widzialność. |
@@ -118,6 +118,22 @@ language: auto
 | `show_observation` | `true` | Pokazuje datę i czas obserwacji. Wskaźnik aktualności jest zawsze widoczny. |
 | `stale_after` | `180` | Próg nieaktualności na karcie w minutach, liczba całkowita 5–10080. Interwał pobierania danych ustawia się osobno. |
 | `language` | `auto` | Język interfejsu: `auto` (Home Assistant), `pl`, `en`, `ru`, `be`, `de`. |
+
+#### Przypisanie czujników w `entities`
+
+| Klucz | Czujnik do wyboru |
+| --- | --- |
+| `temperature` | Temperatura powietrza. Ten sam czujnik dostarcza danych do wykresu |
+| `pressure` | Ciśnienie atmosferyczne |
+| `pressure_trend` | Tendencja ciśnienia (wzrost lub spadek) |
+| `wind_speed` | Prędkość wiatru |
+| `wind_direction` | Kierunek wiatru |
+| `condition` | Opis pogody podany przez stację |
+| `observation_time` | Data i czas obserwacji używane do określenia aktualności danych |
+| `station` | Czujnik diagnostyczny z nazwą i danymi stacji |
+| `humidity` | Wilgotność względna |
+| `wind_gust` | Prędkość porywów wiatru |
+| `visibility` | Widzialność pozioma |
 
 ### Wbudowana karta pogody
 
