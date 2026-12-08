@@ -102,6 +102,23 @@ compact: false
 language: auto
 ```
 
+### YAML-Felder der Karte
+
+| Feld | Standard | Bedeutung und zulässige Werte |
+| --- | --- | --- |
+| `type` | — | Erforderlich. Verwenden Sie `custom:pogoda-by-card`. |
+| `entity` | — | Pogoda.by-Wetterentität `weather.*` oder diagnostischer Stationssensor `sensor.*`. Hat Vorrang vor `station`. |
+| `station` | — | Stationskennung, z. B. `BY_26858`. Alternative zu `entity`. |
+| `entities` | — | Zuordnung von Messgrößen zu `sensor.*`-IDs. Überschreibt die automatische Erkennung je Schlüssel. Auch allein verwendbar. `temperature` `pressure` `pressure_trend` `wind_speed` `wind_direction` `condition` `observation_time` `station` `humidity` `wind_gust` `visibility`. |
+| `name` | — | Eigener Titel (Text). Standardmäßig der Stationsname. |
+| `compact` | `false` | Aktiviert die Kompaktansicht. |
+| `show_details` | `true` | Zeigt Wind und Luftdruck. In der Vollansicht zusätzlich verfügbare Luftfeuchte, Böen und Sichtweite. |
+| `show_graph` | `true` | Zeigt den Temperaturverlauf in der Vollansicht. Erfordert aufgezeichnete Temperaturdaten. |
+| `hours_to_show` | `24` | Zeitraum des Diagramms in Stunden, ganze Zahl von 1 bis 168. |
+| `show_observation` | `true` | Zeigt Datum und Uhrzeit der Beobachtung. Die Aktualitätsanzeige bleibt sichtbar. |
+| `stale_after` | `180` | Altersschwelle der Karte in Minuten, ganze Zahl von 5 bis 10080. Das Abrufintervall wird separat eingestellt. |
+| `language` | `auto` | Oberflächensprache: `auto` (Home Assistant), `de`, `en`, `ru`, `be`, `pl`. |
+
 ### Integrierte Wetterkarte
 
 Geben Sie die ID der Wetterentität Ihrer Station an. Die Karte zeigt die letzte Beobachtung.

@@ -102,6 +102,23 @@ compact: false
 language: auto
 ```
 
+### Pola karty w YAML
+
+| Pole | Domyślnie | Znaczenie i dopuszczalne wartości |
+| --- | --- | --- |
+| `type` | — | Wymagane. Wpisz `custom:pogoda-by-card`. |
+| `entity` | — | Encja pogody Pogoda.by `weather.*` lub czujnik diagnostyczny stacji `sensor.*`. Ma pierwszeństwo przed `station`. |
+| `station` | — | Kod stacji, np. `BY_26858`. Alternatywa dla `entity`. |
+| `entities` | — | Mapa pomiarów i identyfikatorów `sensor.*`. Podane czujniki zastępują wykryte automatycznie. Można używać samodzielnie. `temperature` `pressure` `pressure_trend` `wind_speed` `wind_direction` `condition` `observation_time` `station` `humidity` `wind_gust` `visibility`. |
+| `name` | — | Własny tytuł (tekst). Domyślnie nazwa stacji. |
+| `compact` | `false` | Włącza widok kompaktowy. |
+| `show_details` | `true` | Pokazuje wiatr i ciśnienie. W pełnym widoku także dostępną wilgotność, porywy i widzialność. |
+| `show_graph` | `true` | Pokazuje wykres temperatury w pełnym widoku. Wymaga zapisanej historii. |
+| `hours_to_show` | `24` | Zakres wykresu w godzinach, liczba całkowita 1–168. |
+| `show_observation` | `true` | Pokazuje datę i czas obserwacji. Wskaźnik aktualności jest zawsze widoczny. |
+| `stale_after` | `180` | Próg nieaktualności na karcie w minutach, liczba całkowita 5–10080. Interwał pobierania danych ustawia się osobno. |
+| `language` | `auto` | Język interfejsu: `auto` (Home Assistant), `pl`, `en`, `ru`, `be`, `de`. |
+
 ### Wbudowana karta pogody
 
 Podaj identyfikator encji pogodowej swojej stacji. Karta pokaże ostatnią obserwację.

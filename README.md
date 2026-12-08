@@ -102,6 +102,23 @@ compact: false
 language: auto
 ```
 
+### YAML card options
+
+| Field | Default | Meaning and accepted values |
+| --- | --- | --- |
+| `type` | — | Required. Use `custom:pogoda-by-card`. |
+| `entity` | — | Pogoda.by `weather.*` entity or diagnostic station `sensor.*`. Takes precedence over `station`. |
+| `station` | — | Station key such as `BY_26858`. Alternative to `entity`. |
+| `entities` | — | Mapping of measurement keys to actual `sensor.*` IDs. Overrides automatic discovery per key. Can also be used alone. `temperature` `pressure` `pressure_trend` `wind_speed` `wind_direction` `condition` `observation_time` `station` `humidity` `wind_gust` `visibility`. |
+| `name` | — | Custom title (text). Defaults to the station name. |
+| `compact` | `false` | Boolean. Enable for the compact layout. |
+| `show_details` | `true` | Boolean. Show wind and pressure. The full view also shows available humidity, gust and visibility readings. |
+| `show_graph` | `true` | Boolean. Show temperature history in full view. Requires recorded temperature data. |
+| `hours_to_show` | `24` | History length in hours, integer 1–168. Applies when the graph is visible. |
+| `show_observation` | `true` | Boolean. Show the observation date and time. The freshness indicator remains visible when disabled. |
+| `stale_after` | `180` | Age threshold in minutes for the card’s stale indicator, integer 5–10080. The integration polling interval is configured separately. |
+| `language` | `auto` | Interface language: `auto` (Home Assistant), `en`, `ru`, `be`, `pl`, `de`. |
+
 ### Built-in weather card
 
 Use the weather entity ID assigned to your station. This card shows the latest observation.
